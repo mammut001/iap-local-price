@@ -1,0 +1,142 @@
+# iap-local-price
+
+Show each visitor of your website what your in-app purchase costs in **their** country.
+
+[中文说明](README.zh-CN.md)
+
+Your app costs $4.99 in the US, ¥800 in Japan and ₹499 in India, but your website says $4.99 to everyone. This package fixes that in two parts:
+
+1. **A command** that reads the prices of your in-app purchases and subscriptions in every storefront from the App Store Connect API and writes them to one JSON file.
+2. **An HTML element**, `<iap-price>`, with a small route handler that picks the visitor's country from the header your CDN already sends.
+
+It has no dependencies, and no IP lookup service is involved. The command only sends `GET` requests, and your API key stays on your computer: the website needs nothing but the JSON file.
+
+## 1. Export the prices
+
+You need Node 20 or later and an [App Store Connect API key](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api) (a team key; Apple lists App Manager as the lowest role for in-app purchases). Put the `.p8` file in `~/.appstoreconnect/private_keys/`, not in your repository.
+
+```sh
+export ASC_KEY_ID=ABC123DEFG
+export ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000
+
+# See which products the app has. --app is the number in your App Store link.
+npx github:mammut001/iap-local-price --app 1234567890
+
+# Export the ones you want. The name before "=" is up to you.
+npx github:mammut001/iap-local-price --app 1234567890 \
+  --product yearly=com.example.pro.yearly \
+  --product lifetime=com.example.pro.lifetime \
+  --out src/prices.json
+```
+
+```json
+{
+  "updated": "2026-12-31",
+  "products": {
+    "lifetime": {
+      "JP": ["JPY", 800],
+      "US": ["USD", 4.99]
+    }
+  }
+}
+```
+
+Run it again after you change a price. It prints what changed, and `--dry-run` prints it without writing.
+
+## 2. Show them on your website
+
+```sh
+npm install github:mammut001/iap-local-price
+```
+
+Add a route at `/api/price`. This is Next.js, in `app/api/price/route.ts`:
+
+```ts
+import { createPriceHandler } from 'iap-local-price';
+import data from '@/prices.json';
+
+export const GET = createPriceHandler(data);
+```
+
+Then use the element, with your US price inside:
+
+```html
+<script type="module">
+  import 'iap-local-price/element';
+</script>
+
+<p>Pro is <iap-price product="lifetime">$4.99</iap-price> once (<iap-price>United States</iap-price>).</p>
+```
+
+A visitor in Japan sees “Pro is ¥800 once (Japan).” Search engines, visitors without JavaScript and visitors in unknown countries see what you wrote inside the element. Your pages stay static and cacheable.
+
+| Attribute | |
+| --- | --- |
+| `product` | The name you chose in the export. Leave it out to show the country's name. |
+| `src` | The address of the route. Default: `/api/price`. |
+
+Prices and country names are written in the language of the page, taken from the nearest `lang` attribute.
+
+<details>
+<summary>React and TypeScript</summary>
+
+Import the element in a client component, and tell TypeScript about the tag:
+
+```tsx
+'use client';
+import 'iap-local-price/element';
+import type { HTMLAttributes } from 'react';
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'iap-price': HTMLAttributes<HTMLElement> & { product?: string; src?: string };
+    }
+  }
+}
+
+export default function Price() {
+  return <iap-price product="lifetime">$4.99</iap-price>;
+}
+```
+
+The price is drawn in a shadow root, so it does not cause hydration errors.
+
+</details>
+
+### Where the country comes from
+
+| Host | |
+| --- | --- |
+| Vercel | Works as is (`x-vercel-ip-country`). |
+| Cloudflare | Works as is (`cf-ipcountry`; IP geolocation must be on). |
+| CloudFront | Add `CloudFront-Viewer-Country` to the headers sent to your origin. |
+| Others | Pass `country`, a function that gets the handler's arguments and returns a two-letter code. |
+
+```js
+// Netlify Functions
+export default createPriceHandler(data, { country: (request, context) => context.geo?.country?.code });
+```
+
+A purely static host such as GitHub Pages cannot tell you the visitor's country, so it needs a function somewhere.
+
+`createPriceHandler` also takes `fallback`, the country to use when the visitor's is unknown (default `US`). If you want the values without a route, call `pricesFor(data, { country, locale })`.
+
+## Good to know
+
+- The App Store charges by the country of the Apple account, not by IP address. Travellers and VPN users can see another price, so say that the App Store has the final price.
+- Introductory offers, offer codes and win-back offers are not included, and neither is the price of a paid app.
+- If a country lacks a price for one of your products, visitors there get the fallback prices for all of them, so a page never mixes currencies.
+- Only the products you name are exported, so unreleased ones stay out of your website.
+
+## Try it
+
+```sh
+git clone https://github.com/mammut001/iap-local-price && cd iap-local-price
+npm run demo   # http://localhost:3000
+npm test
+```
+
+The demo uses the prices of [LifeMint](https://cv.paytonpei.top/lifemint), the app this was first written for.
+
+MIT license. Not affiliated with Apple.

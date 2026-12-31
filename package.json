@@ -1,0 +1,22 @@
+{
+  "name": "iap-local-price",
+  "version": "0.1.0",
+  "description": "Export App Store in-app purchase prices for every storefront to JSON, and show each website visitor the price in their own country.",
+  "keywords": ["app-store", "app-store-connect", "in-app-purchase", "subscription", "pricing", "localization", "web-component"],
+  "license": "MIT",
+  "author": "mammut001",
+  "repository": { "type": "git", "url": "git+https://github.com/mammut001/iap-local-price.git" },
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "iap-local-price": "bin/iap-local-price.js" },
+  "exports": {
+    ".": { "types": "./src/server.d.ts", "default": "./src/server.js" },
+    "./element": { "types": "./src/element.d.ts", "default": "./src/element.js" }
+  },
+  "sideEffects": ["./src/element.js"],
+  "files": ["bin", "src"],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node demo/server.js"
+  }
+}
