@@ -1,41 +1,8 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { test } from 'node:test';
-import { createClient, createToken, listProducts, readPrices } from '../src/connect.js';
-
-const API = 'https://api.appstoreconnect.apple.com';
-const CURRENCY = { USA: 'USD', JPN: 'JPY', CAN: 'CAD', ZZZ: 'USD' };
-
-/** An answer with prices, given as [territory, price, extra attributes]. */
-function pricePage(pointType, rows, next) {
-  return {
-    data: rows.map(([territory, , attributes], i) => ({
-      attributes: { startDate: null, endDate: null, ...attributes },
-      relationships: {
-        territory: { data: { type: 'territories', id: territory } },
-        [pointType.slice(0, -1)]: { data: { type: pointType, id: `${territory}${i}` } },
-      },
-    })),
-    included: rows.flatMap(([territory, customerPrice], i) => [
-      { type: 'territories', id: territory, attributes: { currency: CURRENCY[territory] } },
-      { type: pointType, id: `${territory}${i}`, attributes: { customerPrice } },
-    ]),
-    links: { next },
-  };
-}
-
-function client(answers) {
-  return createClient({
-    token: 't',
-    fetch: async (url, init) => {
-      assert.equal(init.headers.authorization, 'Bearer t');
-      assert.equal(init.method, undefined);
-      const { pathname, searchParams } = new URL(url);
-      const answer = answers[searchParams.has('cursor') ? `${pathname}#2` : pathname];
-      return answer ? Response.json(answer) : Response.json({ errors: [{ code: 'NOT_FOUND', detail: 'no' }] }, { status: 404 });
-    },
-  });
-}
+import { createToken, listProducts, readPrices } from '../src/connect.js';
+import { API, client, pricePage } from './fake.js';
 
 test('the token is signed with the key', () => {
   const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });

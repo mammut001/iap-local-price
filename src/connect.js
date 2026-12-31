@@ -46,6 +46,12 @@ export function createClient({ token, fetch = globalThis.fetch }) {
   return { get, list };
 }
 
+/** Every app that the key can see: [{ app, name, bundleId }]. */
+export async function listApps(client) {
+  const { data } = await client.list('/v1/apps?fields[apps]=name,bundleId&limit=200');
+  return data.map(({ id, attributes }) => ({ app: id, name: attributes.name, bundleId: attributes.bundleId }));
+}
+
 /** Every in-app purchase and subscription of an app: [{ id, productId, name, kind }]. */
 export async function listProducts(client, app) {
   const row = (kind) => ({ id, attributes }) => ({ id, kind, productId: attributes.productId, name: attributes.name });

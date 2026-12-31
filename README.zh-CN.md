@@ -11,7 +11,9 @@
 1. **一条命令**：通过 App Store Connect API 读出内购和订阅在所有地区的价格，写进一个 JSON 文件。
 2. **一个网页元素** `<iap-price>`：配一个很小的接口，从 CDN 本来就会带上的请求头里读出访客的国家。
 
-没有任何依赖，也不用第三方 IP 查询服务。命令只发 `GET` 请求，API key 只留在你的电脑上，网站只需要那个 JSON 文件。
+也可以让 AI 助手替你导出，工具自带 [MCP server](#让-ai-助手来做mcp)。
+
+不用第三方 IP 查询服务，放到网站上的只有很少的代码。命令只发 `GET` 请求，API key 只留在你的电脑上，网站只需要那个 JSON 文件。
 
 ## 1. 导出价格
 
@@ -32,6 +34,44 @@ npx github:mammut001/iap-local-price --app 1234567890 \
 ```
 
 改价之后再跑一次就行，它会列出哪些地区变了。加 `--dry-run` 只看变化，不写文件。
+
+### 让 AI 助手来做（MCP）
+
+`iap-local-price mcp` 会在你的电脑上启动一个 [MCP](https://modelcontextprotocol.io) server，用的是同一套代码。在 Claude Code 里：
+
+```sh
+claude mcp add iap-local-price \
+  --env ASC_KEY_ID=ABC123DEFG --env ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000 \
+  -- npx -y github:mammut001/iap-local-price mcp
+```
+
+在 Claude Desktop、Cursor 等其他 app 里，把这段加进 MCP 设置：
+
+```json
+{
+  "mcpServers": {
+    "iap-local-price": {
+      "command": "npx",
+      "args": ["-y", "github:mammut001/iap-local-price", "mcp"],
+      "env": {
+        "ASC_KEY_ID": "ABC123DEFG",
+        "ASC_ISSUER_ID": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}
+```
+
+然后直接说你要什么，比如“把我的 app 终身版价格导出到 src/prices.json”，或者“年付在日本和巴西卖多少钱？”
+
+| 工具 | |
+| --- | --- |
+| `list_apps` | 列出你的 app 和它们的 Apple ID。 |
+| `list_products` | 列出一个 app 的内购和订阅。 |
+| `get_prices` | 读一个商品的价格，可以是所有国家，也可以只读指定的几个。 |
+| `export_prices` | 写出 JSON 文件，并报告哪些价格变了。可以先试跑，不写文件。 |
+
+所有工具都改不了 App Store Connect 里的任何东西。`export_prices` 只写一个 `.json` 文件，如果那个位置已有别的文件，它会拒绝覆盖。AI 助手只能看到它查询的价格和名称，看不到你的 key。
 
 ## 2. 显示在官网上
 

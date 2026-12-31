@@ -11,7 +11,9 @@ Your app costs $4.99 in the US, ¥800 in Japan and ₹499 in India, but your web
 1. **A command** that reads the prices of your in-app purchases and subscriptions in every storefront from the App Store Connect API and writes them to one JSON file.
 2. **An HTML element**, `<iap-price>`, with a small route handler that picks the visitor's country from the header your CDN already sends.
 
-It has no dependencies, and no IP lookup service is involved. The command only sends `GET` requests, and your API key stays on your computer: the website needs nothing but the JSON file.
+An AI assistant can do the export for you too, through the built-in [MCP server](#let-an-ai-assistant-do-it-mcp).
+
+No IP lookup service is involved, and nothing but a few lines of code reaches your website. The command only sends `GET` requests, and your API key stays on your computer: the website needs nothing but the JSON file.
 
 ## 1. Export the prices
 
@@ -44,6 +46,44 @@ npx github:mammut001/iap-local-price --app 1234567890 \
 ```
 
 Run it again after you change a price. It prints what changed, and `--dry-run` prints it without writing.
+
+### Let an AI assistant do it (MCP)
+
+`iap-local-price mcp` runs the same code as an [MCP](https://modelcontextprotocol.io) server on your computer. In Claude Code:
+
+```sh
+claude mcp add iap-local-price \
+  --env ASC_KEY_ID=ABC123DEFG --env ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000 \
+  -- npx -y github:mammut001/iap-local-price mcp
+```
+
+In other apps, such as Claude Desktop or Cursor, add this to the MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "iap-local-price": {
+      "command": "npx",
+      "args": ["-y", "github:mammut001/iap-local-price", "mcp"],
+      "env": {
+        "ASC_KEY_ID": "ABC123DEFG",
+        "ASC_ISSUER_ID": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}
+```
+
+Then ask for what you want, such as “Export the lifetime price of my app to src/prices.json” or “What does the yearly plan cost in Japan and Brazil?”
+
+| Tool | |
+| --- | --- |
+| `list_apps` | Your apps and their Apple IDs. |
+| `list_products` | The in-app purchases and subscriptions of an app. |
+| `get_prices` | The price of one product, in every country or the ones you name. |
+| `export_prices` | Writes the JSON file and reports what changed. Has a dry run. |
+
+No tool can change anything in App Store Connect. `export_prices` writes one `.json` file and refuses to replace a file that is not an earlier export. The assistant sees the prices and names it asks for, never your key.
 
 ## 2. Show them on your website
 
