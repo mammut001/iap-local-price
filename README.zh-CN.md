@@ -4,6 +4,8 @@
 
 [English](README.md)
 
+![同一个标签：美国 US$4.99，加拿大 CA$6.99，中国 ¥18，日本 JP¥800，英国 £4.99，印度 ₹499](docs/countries.zh-CN.png)
+
 你的 app 在美国卖 $4.99，在日本卖 ¥800，在印度卖 ₹499，官网却对所有人都写 $4.99。这个小工具分两部分解决它：
 
 1. **一条命令**：通过 App Store Connect API 读出内购和订阅在所有地区的价格，写进一个 JSON 文件。
@@ -90,6 +92,10 @@ git clone https://github.com/mammut001/iap-local-price && cd iap-local-price
 npm run demo   # http://localhost:3000
 npm test
 ```
+
+在示例页选国家和语言，就能看到那里的访客看到的价格：
+
+![示例页，访客所在国家选了日本](docs/visitor.zh-CN.png)
 
 示例用的是 [LifeMint](https://cv.paytonpei.top/lifemint) 的价格，这个工具最初就是为它写的。
 

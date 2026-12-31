@@ -4,6 +4,8 @@ Show each visitor of your website what your in-app purchase costs in **their** c
 
 [中文说明](README.zh-CN.md)
 
+![The same tag showing $4.99 in the United States, CA$6.99 in Canada, CN¥18 in China, ¥800 in Japan, £4.99 in the United Kingdom and ₹499 in India](docs/countries.png)
+
 Your app costs $4.99 in the US, ¥800 in Japan and ₹499 in India, but your website says $4.99 to everyone. This package fixes that in two parts:
 
 1. **A command** that reads the prices of your in-app purchases and subscriptions in every storefront from the App Store Connect API and writes them to one JSON file.
@@ -136,6 +138,10 @@ git clone https://github.com/mammut001/iap-local-price && cd iap-local-price
 npm run demo   # http://localhost:3000
 npm test
 ```
+
+Pick a country and a language to see what a visitor from there gets:
+
+![The demo page, with Japan chosen as the visitor’s country](docs/visitor.png)
 
 The demo uses the prices of [LifeMint](https://cv.paytonpei.top/lifemint), the app this was first written for.
 

@@ -4,26 +4,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>iap-local-price demo</title>
   <style>
-    body { max-width: 34rem; margin: 12vh auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; color: #16302f; background: #f4f8f7; }
-    label { display: inline-block; margin: 0 1.25rem 1rem 0; font-size: 0.875rem; }
-    select { font: inherit; margin-left: 0.4rem; padding: 0.25rem 0.5rem; }
-    .price { margin: 1.5rem 0 0; font-size: 4rem; font-weight: 700; line-height: 1.1; }
-    .note { margin: 0.5rem 0 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9f1f0; color: #0a252c; font: 1rem/1.5 system-ui, "Noto Sans CJK SC", sans-serif; }
+    section { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.5rem; }
+    h1 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; }
+    label { display: inline-block; margin-right: 1.25rem; color: #35545c; }
+    select { margin-left: 0.4rem; padding: 0.3rem 0.5rem; border: 1px solid #9db5b5; border-radius: 0.5rem; background: #fff; color: inherit; font: inherit; }
+    .plan { margin-top: 1.5rem; padding: 1.75rem; border-radius: 1.25rem; background: #fff; }
+    .plan p { margin: 0; }
+    .price { font-size: 3.25rem; font-weight: 750; line-height: 1.2; }
+    .muted { color: #35545c; }
+    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+    li { padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: #fff; }
+    li .price { display: block; font-size: 2.25rem; }
   </style>
-  <label>Visitor's country <select id="country"><option value="">Unknown</option><option>US</option><option>CA</option><option>JP</option><option>FR</option><option>CN</option><option>IN</option><option>BR</option><option>KR</option></select></label>
-  <label>Page language <select id="lang"><option>en</option><option>zh</option><option>ja</option><option>fr</option></select></label>
-  <p class="price"><iap-price product="lifetime">$4.99</iap-price></p>
-  <p class="note">App Store price (<iap-price>United States</iap-price>)</p>
+
+  <section id="visitor">
+    <label><span data-t="country">Visitor's country</span> <select id="country"></select></label>
+    <label><span data-t="lang">Page language</span> <select id="lang"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="fr">Français</option></select></label>
+    <div class="plan">
+      <p>LifeMint Pro</p>
+      <p class="price"><iap-price product="lifetime">$4.99</iap-price></p>
+      <p class="muted"><span data-t="store">App Store price</span> · <iap-price>United States</iap-price></p>
+    </div>
+  </section>
+
+  <section id="countries">
+    <h1 data-t="title">One tag, the price in each visitor's country</h1>
+    <ul></ul>
+  </section>
+
   <script type="module" src="/element.js"></script>
   <script type="module">
+    const ZH = { country: '访客所在国家', lang: '页面语言', store: 'App Store 价格', title: '同一个标签，每位访客看到自己国家的价格' };
+    const EN = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((node) => [node.dataset.t, node.textContent]));
+    const country = document.querySelector('#country');
+    const lang = document.querySelector('#lang');
+    const visitor = document.querySelectorAll('#visitor iap-price');
+
+    const list = document.querySelector('#countries ul');
+    for (const code of ['US', 'CA', 'CN', 'JP', 'GB', 'IN']) {
+      const src = `/api/price?country=${code}`;
+      const item = document.createElement('li');
+      item.innerHTML = `<iap-price class="price" product="lifetime" src="${src}">$4.99</iap-price><iap-price class="muted" src="${src}">${code}</iap-price>`;
+      list.append(item);
+    }
+
     const show = () => {
-      for (const price of document.querySelectorAll('iap-price')) {
-        price.lang = lang.value;
-        price.setAttribute('src', `/api/price?country=${country.value}`);
-      }
+      const names = new Intl.DisplayNames([lang.value], { type: 'region' });
+      const chosen = country.value;
+      country.replaceChildren(...['US', 'CA', 'CN', 'JP', 'GB', 'IN', 'FR', 'BR', 'KR'].map((code) => new Option(names.of(code), code)));
+      country.value = chosen || 'US';
+      document.documentElement.lang = lang.value;
+      for (const node of document.querySelectorAll('[data-t]')) node.textContent = (lang.value === 'zh' ? ZH : EN)[node.dataset.t];
+      for (const price of visitor) price.setAttribute('src', `/api/price?country=${country.value}`);
+      for (const price of document.querySelectorAll('iap-price')) price.lang = lang.value;
     };
-    const { country, lang } = Object.fromEntries([...document.querySelectorAll('select')].map((s) => [s.id, s]));
     country.addEventListener('change', show);
     lang.addEventListener('change', show);
+    show();
   </script>
 </html>
