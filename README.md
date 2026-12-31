@@ -2,7 +2,7 @@
 
 Show each visitor of your website what your in-app purchase costs in **their** country.
 
-[中文说明](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Tiếng Việt](README.vi.md)
 
 ![The same tag showing $4.99 in the United States, CA$6.99 in Canada, CN¥18 in China, ¥800 in Japan, £4.99 in the United Kingdom and ₹499 in India](docs/countries.png)
 

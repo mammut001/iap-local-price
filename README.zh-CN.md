@@ -2,7 +2,7 @@
 
 让官网的每位访客看到内购在**自己国家**的价格。
 
-[English](README.md)
+[English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Tiếng Việt](README.vi.md)
 
 ![同一个标签：美国 US$4.99，加拿大 CA$6.99，中国 ¥18，日本 JP¥800，英国 £4.99，印度 ₹499](docs/countries.zh-CN.png)
 

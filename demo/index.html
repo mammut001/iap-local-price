@@ -21,7 +21,7 @@
 
   <section id="visitor">
     <label><span data-t="country">Visitor's country</span> <select id="country"></select></label>
-    <label><span data-t="lang">Page language</span> <select id="lang"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="fr">Français</option></select></label>
+    <label><span data-t="lang">Page language</span> <select id="lang"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="vi">Tiếng Việt</option></select></label>
     <div class="plan">
       <p>LifeMint Pro</p>
       <p class="price"><iap-price product="lifetime">$4.99</iap-price></p>
@@ -36,8 +36,17 @@
 
   <script type="module" src="/element.js"></script>
   <script type="module">
-    const ZH = { country: '访客所在国家', lang: '页面语言', store: 'App Store 价格', title: '同一个标签，每位访客看到自己国家的价格' };
-    const EN = Object.fromEntries([...document.querySelectorAll('[data-t]')].map((node) => [node.dataset.t, node.textContent]));
+    const TEXT = {
+      en: Object.fromEntries([...document.querySelectorAll('[data-t]')].map((node) => [node.dataset.t, node.textContent])),
+      zh: { country: '访客所在国家', lang: '页面语言', store: 'App Store 价格', title: '同一个标签，每位访客看到自己国家的价格' },
+      ja: { country: '訪問者の国', lang: 'ページの言語', store: 'App Store の価格', title: '同じタグで、訪問者の国の価格を表示' },
+      ko: { country: '방문자의 나라', lang: '페이지 언어', store: 'App Store 가격', title: '태그 하나로 방문자 나라의 가격을 표시' },
+      de: { country: 'Land des Besuchers', lang: 'Sprache der Seite', store: 'Preis im App Store', title: 'Ein Tag, der Preis im Land jedes Besuchers' },
+      fr: { country: 'Pays du visiteur', lang: 'Langue de la page', store: "Prix sur l'App Store", title: 'Une balise, le prix du pays de chaque visiteur' },
+      es: { country: 'País del visitante', lang: 'Idioma de la página', store: 'Precio en el App Store', title: 'Una etiqueta, el precio del país de cada visitante' },
+      it: { country: 'Paese del visitatore', lang: 'Lingua della pagina', store: "Prezzo sull'App Store", title: 'Un tag, il prezzo nel paese di ogni visitatore' },
+      vi: { country: 'Quốc gia của khách', lang: 'Ngôn ngữ của trang', store: 'Giá trên App Store', title: 'Một thẻ, mỗi khách thấy giá ở quốc gia của mình' },
+    };
     const country = document.querySelector('#country');
     const lang = document.querySelector('#lang');
     const visitor = document.querySelectorAll('#visitor iap-price');
@@ -56,7 +65,7 @@
       country.replaceChildren(...['US', 'CA', 'CN', 'JP', 'GB', 'IN', 'FR', 'BR', 'KR'].map((code) => new Option(names.of(code), code)));
       country.value = chosen || 'US';
       document.documentElement.lang = lang.value;
-      for (const node of document.querySelectorAll('[data-t]')) node.textContent = (lang.value === 'zh' ? ZH : EN)[node.dataset.t];
+      for (const node of document.querySelectorAll('[data-t]')) node.textContent = TEXT[lang.value][node.dataset.t];
       for (const price of visitor) price.setAttribute('src', `/api/price?country=${country.value}`);
       for (const price of document.querySelectorAll('iap-price')) price.lang = lang.value;
     };
